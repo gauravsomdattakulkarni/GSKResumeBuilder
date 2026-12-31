@@ -1,0 +1,54 @@
+{
+  "/privacy-policy": {
+    "title": "Privacy Policy",
+    "intro": "How GSK Resume Builder collects and handles your information.",
+    "sections": [
+      ["Who operates this service", "GSK Resume Builder is operated by Gaurav Somdatta Kulkarni in Pune, Maharashtra, India. For privacy questions, requests or concerns, contact us using the support details on the Contact Us page."],
+      ["Information we collect", "When you sign in, we receive an account identifier, email address and account name from the sign-in provider. We store the content you choose to save, including resume and cover letter details such as your name, email, phone, employment, education, skills and projects. When you request paid access, we record the payment method, amount, transaction reference, status and review information, including a unique order reference, app handoff/return events and app-reported payment status when available. These events are not evidence of bank receipt. We also record download events and basic account activity. We do not request your UPI PIN, card number, bank password or sign-in password."],
+      ["How we use information", "We use your data to identify your account, save and display your documents, verify payments, enable downloads, maintain service security, resolve support requests, and prevent duplicate payment claims. We do not sell your personal information or use resume content for advertising. If you provide a reference or support message, use only information necessary for resolving the issue."],
+      ["Storage and service providers", "Accounts, saved documents, payment records and download events are stored in our hosted database with account-level access controls. Authentication and hosting are provided by the platform on which the service runs. Your UPI app or bank processes a direct payment independently; its privacy terms apply. We do not store customer records in a publicly accessible Google Sheet."],
+      ["Cookies and local data", "The authentication platform may use session cookies to keep you signed in and maintain account security. The document editor displays unsaved changes in your current browser session. You may sign out or manage cookies using your browser settings; disabling essential cookies may affect sign-in."],
+      ["Retention and your choices", "You may edit or delete saved documents from your dashboard. Account records, payment and download records are retained as needed for account access, accounting, fraud prevention and dispute resolution. You can request access, correction or deletion of your personal data by contacting support. Some records may need to be retained for legitimate legal or accounting requirements."],
+      ["Security and children", "We use server-side access controls and payment verification to reduce unauthorized access. No online system can eliminate every risk. Do not enter unnecessary sensitive information in your documents. The service is intended for people eligible to use their own account and payment method; minors should use it with permission and supervision of a parent or guardian."],
+      ["Changes and contact", "We may update this policy when our service or applicable requirements change. The current version will be posted here. Email privacy requests to gaurav.somdatta.kulkarni@gmail.com or contact +91 9763237830."]
+    ]
+  },
+  "/terms-and-conditions": {
+    "title": "Terms & Conditions",
+    "intro": "Please review these terms before creating an account or purchasing export access.",
+    "sections": [
+      ["Service and operator", "GSK Resume Builder is a digital document creation service operated by Gaurav Somdatta Kulkarni, Pune, Maharashtra, India. It provides editable resume, cover letter and cover page templates, previews, cloud document storage and PDF/Word export tools."],
+      ["Account and acceptable use", "Use accurate account and payment information. Keep your account secure and use only your own authorized payment method. You are responsible for the accuracy and legality of the content you enter. Do not use the service to impersonate another person, submit fraudulent payment references, infringe rights, distribute unlawful content, or attempt to bypass access controls."],
+      ["Pricing and payment", "Creating and editing documents is free. Export access currently costs ₹19 INR as a one-time payment; no recurring charge is applied. The total payable amount is displayed before payment. Use the UPI QR or the UPI app link, verify the recipient and amount in your own app, and submit the genuine transaction reference on the website."],
+      ["Verification and access", "Submitting a UTR or returning from a UPI app is not proof of success. We check the actual received payment before approving access. A pending payment does not permit exports. Once approved, the account can use the available resume, cover letter and cover page exports without a further charge for this plan while the service remains available. The status refreshes automatically while the payment screen is open, and you can also use Refresh status to check the decision."],
+      ["Digital delivery", "No physical goods are shipped. The downloadable files are generated after verified access and saving a document. We aim to provide usable documents; exact fonts, layout and pagination may vary between preview, PDF and Word. PDF export uses standard Latin fonts; editable Word files are recommended for non-Latin text."],
+      ["Ownership and permissions", "You retain rights in the personal content you provide. You may use exported documents for your own career and professional purposes. The service, branding and template layouts are not sold as source code, and may not be resold as competing templates or services without permission."],
+      ["No guarantee of employment", "We do not promise a job offer, interview, ATS result or recruitment outcome. Review all exported documents before using them. Do not include false credentials or misleading content. We may suspend access in cases of fraud or serious misuse, subject to applicable rights."],
+      ["Cancellation, refunds and support", "The Cancellation & Refund Policy explains how to request help with duplicate charges, unsuccessful access and other eligible payment issues. Contact support with your account email and transaction reference. Nothing in these terms limits rights that cannot lawfully be waived under applicable law."],
+      ["Updates", "These terms may be updated as the service changes. The applicable version is displayed on the website. Questions can be directed to gaurav.somdatta.kulkarni@gmail.com or +91 9763237830."]
+    ]
+  },
+  "/refund-policy": {
+    "title": "Cancellation & Refund Policy",
+    "intro": "Fair resolution for genuine payment or digital access problems.",
+    "sections": [
+      ["One-time digital purchase", "GSK Resume Builder sells a one-time ₹19 export access plan. There is no recurring subscription to cancel. Editing and preview are available before payment so you can evaluate the service."],
+      ["Before payment", "You may close the checkout or cancel the transaction in your UPI app before completing payment. If your bank reports the transaction as pending, wait for its final result; do not pay twice."],
+      ["When a refund may be appropriate", "Contact support if you were charged twice for the same account, a verified successful payment did not result in access, or a technical issue prevents the purchased service from being delivered. Requests will be reviewed against actual payment records. If the problem cannot reasonably be resolved, we will arrange an eligible refund. A change of mind after successfully accessing and downloading digital documents is not normally refundable, except where applicable law requires otherwise."],
+      ["How to request a refund", "Contact gaurav.somdatta.kulkarni@gmail.com or WhatsApp +91 9763237830, preferably within 7 days of the transaction. Include your registered email, transaction reference, date, amount and a brief explanation. Never share your UPI PIN, OTP, passwords or full bank credentials. Requests made later may still be considered where required by law or because the issue could not reasonably be raised sooner."],
+      ["Review and refund method", "We will review the bank receipt and account status, seek any details needed to resolve the issue, and communicate the decision. For approved refunds, we aim to initiate the refund within 5–7 business days. Your bank or payment provider may take additional time to credit it. Refunds are returned through the original payment method where possible, or another verified method agreed with the customer."],
+      ["Failed or unverified payments", "A submitted UTR does not establish that money was received. If the bank indicates failure or reversal, contact the bank or UPI provider for its resolution process. Please use payment history and Refresh status on GSK Resume Builder to check the current review status."]
+    ]
+  },
+  "/shipping-and-delivery": {
+    "title": "Shipping & Digital Delivery Policy",
+    "intro": "This is an entirely digital service with no physical shipping.",
+    "sections": [
+      ["What you receive", "The ₹19 one-time plan provides access to PDF and editable Word downloads of your saved resumes, cover letters and cover pages using the available templates. No printed product, courier delivery or physical installation is included."],
+      ["Delivery method", "Create and save a document in your signed-in account. Pay by the displayed UPI QR or UPI intent and submit the transaction reference. The owner verifies the actual payment receipt. When approved, your account displays active download access and the files are generated on demand."],
+      ["Delivery timing", "The files become available as soon as payment is verified and the document is saved. Direct UPI transactions require manual verification, so access is not necessarily immediate after payment. If a submitted transaction remains pending for more than 24 hours, contact support with the reference. A payment gateway may enable faster verified access once it is activated."],
+      ["Shipping fees and locations", "There are no shipping fees because all files are delivered electronically. Access requires an internet connection, a compatible browser and the ability to sign in. Payment is currently in Indian Rupees through UPI."],
+      ["Delivery issues", "If your approved account cannot download a document, refresh the payment status, save the document again and retry. If the issue persists, contact support at gaurav.somdatta.kulkarni@gmail.com or +91 9763237830. Eligible unresolved issues are covered by the Cancellation & Refund Policy."]
+    ]
+  }
+}
