@@ -123,6 +123,15 @@ function docx(d,kind){
 export default {async fetch(req,env,ctx){
   try{
     const url=new URL(req.url),p=url.pathname;
+    if(req.method==='GET'&&['/gsk/admin','/gsk/admin/','/gsk/admin/login','/gsk/admin/login/','/gsk/admin/dashboard','/gsk/admin/dashboard/'].includes(p)){
+      const visitor=identity(req,env),dashboard=p.includes('/dashboard');
+      const headers={'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff','X-Robots-Tag':'noindex, nofollow','Referrer-Policy':'no-referrer'};
+      const redirect=path=>new Response(null,{status:302,headers:{...headers,Location:path}});
+      if(!visitor)return dashboard?redirect('/gsk/admin/login/'):new Response(ASSETS.__admin_login,{headers});
+      if(!visitor.admin)return new Response(ASSETS.__admin_denied,{status:403,headers});
+      if(!dashboard)return redirect('/gsk/admin/dashboard/');
+      return new Response(ASSETS.__admin_dashboard,{headers});
+    }
     if(p in ASSETS&&req.method==='GET')return new Response(ASSETS[p],{headers:{'Content-Type':p.endsWith('.js')?'text/javascript; charset=utf-8':p.endsWith('.css')?'text/css; charset=utf-8':p.endsWith('.txt')?'text/plain; charset=utf-8':'text/html; charset=utf-8','X-Content-Type-Options':'nosniff','Referrer-Policy':'strict-origin-when-cross-origin'}});
     if(!p.startsWith('/api/'))return new Response('Not found',{status:404});
     const user=identity(req,env);
@@ -203,9 +212,23 @@ export default {async fetch(req,env,ctx){
     }
     if(p==='/api/admin/overview'&&req.method==='GET'){
       const payments=await rows(env.DB,'SELECT p.*,a.email,a.name FROM payments p JOIN accounts a ON p.user_id=a.id ORDER BY p.created_at DESC');
-      const counts={users:(await one(env.DB,'SELECT COUNT(*) AS n FROM accounts')).n,documents:(await one(env.DB,'SELECT COUNT(*) AS n FROM documents')).n,downloads:(await one(env.DB,'SELECT COUNT(*) AS n FROM downloads')).n,revenue:payments.filter(p=>p.status==='approved').reduce((a,p)=>a+p.amount,0)};
+      const todayStart=new Date(Math.floor((Date.now()+19800000)/86400000)*86400000-19800000).toISOString();
+      const counts={pending:payments.filter(p=>p.status==='pending').length,todayRevenue:payments.filter(p=>p.status==='approved'&&p.reviewed_at>=todayStart).reduce((a,p)=>a+p.amount,0),users:(await one(env.DB,'SELECT COUNT(*) AS n FROM accounts')).n,documents:(await one(env.DB,'SELECT COUNT(*) AS n FROM documents')).n,downloads:(await one(env.DB,'SELECT COUNT(*) AS n FROM downloads')).n,revenue:payments.filter(p=>p.status==='approved').reduce((a,p)=>a+p.amount,0)};
       const attempts=await rows(env.DB,'SELECT t.id,t.order_ref,t.status,t.app_reference,t.created_at,t.updated_at,a.email,a.name FROM payment_attempts t JOIN accounts a ON t.user_id=a.id ORDER BY t.created_at DESC LIMIT 100');
       return json({payments,attempts,counts,sheet:{configured:!!(env.SHEET_WEB_APP_URL&&env.SHEET_SYNC_SECRET),lastSync:(await one(env.DB,'SELECT updated_at FROM sync_state WHERE id=1'))?.updated_at||null}});
+    }
+    if(p==='/api/admin/records'&&req.method==='GET'){
+      const type=url.searchParams.get('type'),page=Math.max(1,Math.min(1000000,Math.floor(Number(url.searchParams.get('page'))||1))),limit=25,query='%'+textVal(url.searchParams.get('q'),120).toLowerCase()+'%';
+      const views={
+        users:{select:"SELECT a.name,a.email,a.created_at,a.last_seen,(SELECT COUNT(*) FROM documents d WHERE d.user_id=a.id) AS documents,CASE WHEN EXISTS (SELECT 1 FROM payments p WHERE p.user_id=a.id AND p.status='approved') THEN 'approved' ELSE 'locked' END AS access",from:"FROM accounts a WHERE LOWER(a.name) LIKE ? OR LOWER(a.email) LIKE ?",order:'a.created_at DESC,a.id'},
+        documents:{select:'SELECT d.title,d.kind,d.updated_at,a.name,a.email',from:'FROM documents d JOIN accounts a ON a.id=d.user_id WHERE LOWER(a.name) LIKE ? OR LOWER(a.email) LIKE ? OR LOWER(d.title) LIKE ?',order:'d.updated_at DESC,d.id'},
+        downloads:{select:"SELECT l.format,l.created_at,a.name,a.email,COALESCE(d.title,'Deleted document') AS title",from:"FROM downloads l JOIN accounts a ON a.id=l.user_id LEFT JOIN documents d ON d.id=l.document_id WHERE LOWER(a.name) LIKE ? OR LOWER(a.email) LIKE ? OR LOWER(COALESCE(d.title,'')) LIKE ?",order:'l.created_at DESC,l.id'},
+        attempts:{select:'SELECT t.order_ref,t.amount,t.status,t.app_reference,t.created_at,t.updated_at,a.name,a.email',from:"FROM payment_attempts t JOIN accounts a ON a.id=t.user_id WHERE LOWER(a.name) LIKE ? OR LOWER(a.email) LIKE ? OR LOWER(t.order_ref) LIKE ? OR LOWER(COALESCE(t.app_reference,'')) LIKE ?",order:'t.created_at DESC,t.id'}
+      };
+      if(!Object.hasOwn(views,type))return fail('Invalid record type.');
+      const view=views[type],params=Array(type==='users'?2:type==='attempts'?4:3).fill(query);
+      const total=(await one(env.DB,'SELECT COUNT(*) AS n '+view.from,...params)).n;
+      return json({records:await rows(env.DB,view.select+' '+view.from+' ORDER BY '+view.order+' LIMIT ? OFFSET ?',...params,limit,(page-1)*limit),page,limit,total});
     }
     if(p==='/api/admin/review'&&req.method==='POST'){
       const decision=body.decision==='approved'?'approved':body.decision==='rejected'?'rejected':null;

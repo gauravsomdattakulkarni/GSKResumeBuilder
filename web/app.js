@@ -37,7 +37,6 @@ function signinButton(){return '<a class="button small" href="/signin-with-chatg
 function renderAccount(){
  const u=state.session.user;
  $('#account').innerHTML=u?'<a class="account-avatar" href="/signout-with-chatgpt?return_to=%2F" target="_top" title="Sign out"><b>'+escape((u.name||u.email||'G')[0].toUpperCase())+'</b><span>'+escape((u.name||'Member').split(' ')[0])+' · Sign out</span></a>':signinButton();
- $('#admin-nav').classList.toggle('hidden',!u?.admin);
  const top=$('.top-actions>[data-view="checkout"]');top.textContent=state.session.unlocked?'Access active':'Unlock · ₹19';
 }
 async function refreshSession(){
@@ -200,15 +199,6 @@ async function checkout(){
  $('#payment-history').innerHTML=paymentTable(payments);
  if($('#attempt-panel')){attemptPanel();if(!currentAttempt)await prepareAttempt()}
 }
-async function admin(){
- if(!state.session.user?.admin){go('home');return}
- main.innerHTML=heading('Admin dashboard','Review transactions, track customer activity and manage Sheet integration.','<button class="button outline" data-view="admin">Refresh</button>')+'<div class="panel">Loading administrative records…</div>';
- try{
-  const data=await api('admin/overview');if(state.view!=='admin')return;
-  const {counts,payments,attempts,sheet}=data;
-  main.innerHTML=heading('Admin dashboard','Confirm UPI receipts before approving customer access.','<button class="button outline" data-view="admin">Refresh</button>')+'<div class="stat-grid">'+[['Registered users',counts.users],['Documents',counts.documents],['Downloads',counts.downloads],['Verified revenue','₹'+counts.revenue]].map(([a,b])=>'<div class="stat"><span>'+a+'</span><strong>'+b+'</strong></div>').join('')+'</div><section class="panel"><h2>Payment review</h2><div class="notice">Approve only after checking the transaction reference and ₹19 credit in your own bank or UPI app. A submitted UTR is not proof of payment.</div>'+(payments.length?'<div class="table-wrap"><table class="payments-table"><thead><tr><th>Customer</th><th>Reference</th><th>Amount</th><th>Status</th><th>Action</th></tr></thead><tbody>'+payments.map(p=>'<tr><td>'+escape(p.name)+'<br><small>'+escape(p.email)+'</small></td><td>'+escape(p.reference)+'<br><small>'+escape(p.method)+'</small></td><td>₹'+p.amount+'</td><td><span class="tag '+({approved:'green',pending:'amber',rejected:'red'}[p.status]||'')+'">'+escape(p.status)+'</span></td><td>'+(p.status==='pending'?'<button class="button small" data-review="'+p.id+'" data-decision="approved">Approve</button> <button class="button danger small" data-review="'+p.id+'" data-decision="rejected">Reject</button>':'Reviewed')+'</td></tr>').join('')+'</tbody></table></div>':'<p class="muted">No payment submissions yet.</p>')+'</section><section class="panel" style="margin-top:18px"><h2>Google Sheet & payment gateway</h2><div class="notice '+(sheet.configured?'good':'info')+'">'+(sheet.configured?'Sheet connection configured. Last successful sync: '+escape(sheet.lastSync||'Not synced yet'):'Google Sheet synchronization is disabled because the supplied Sheet is public. Customer records are stored securely in the site database.')+'</div><p class="muted">A private Sheet is required before synchronizing customer records. The configuration tab may contain provider names and status, but never API keys, merchant secrets or passwords.</p><div class="toolbar"><a class="button outline small" target="_blank" rel="noopener" href="https://docs.google.com/spreadsheets/d/1cKOTP9z7UWB1D7FW5K9wAOKxWzyJfeG7jSB5o0l8pfY/edit">Open Google Sheet</a><a class="button ghost small" href="/api/admin/script">Download Apps Script</a><button class="button small" data-action="sync" '+(!sheet.configured?'disabled':'')+'>Sync database</button></div><p class="muted">Payment mode: Tracked UPI intent and QR with manual bank verification. An automatic checkout requires a merchant gateway configured with server-side credentials and verified callbacks.</p></section><section class="panel" style="margin-top:18px"><h2>Recent UPI attempts (not bank-confirmed)</h2>'+((attempts||[]).length?'<div class="table-wrap"><table class="payments-table"><thead><tr><th>Customer</th><th>Order</th><th>Reported status</th><th>App reference</th><th>Updated</th></tr></thead><tbody>'+(attempts||[]).map(a=>'<tr><td>'+escape(a.name)+'<br><small>'+escape(a.email)+'</small></td><td>'+escape(a.order_ref)+'</td><td>'+escape(attemptMessages[a.status]||a.status)+'</td><td>'+escape(a.app_reference||'—')+'</td><td>'+fmtDate(a.updated_at)+'</td></tr>').join('')+'</tbody></table></div>':'<p class="muted">No tracked attempts.</p>')+'</section>';
- }catch(e){main.innerHTML=heading('Admin dashboard','Administrative records are temporarily unavailable.')+'<div class="notice">'+escape(e.message)+'</div>'}
-}
 let dialogActions=[];
 function showDialog(title,message,actions){
  const el=$('#dialog');dialogActions=actions;$('#dialog-content').innerHTML='<h2>'+escape(title)+'</h2><p>'+escape(message)+'</p><div class="dialog-actions">'+actions.map((a,i)=>'<button class="button '+(a.class||'')+'" data-dialog="'+i+'">'+escape(a.label)+'</button>').join('')+'</div>';el.showModal();
@@ -217,7 +207,7 @@ function closeDialog(){$('#dialog').close()}
 function go(view){
  if(view==='editor'&&!Object.keys(state.draft).length){state.draft=defaultDraft();state.title='My resume'}
  state.view=view;document.querySelectorAll('[data-view]').forEach(x=>x.classList.toggle('active',x.dataset.view===view));document.querySelectorAll('.side-link[data-kind]').forEach(x=>x.classList.toggle('active',view==='editor'&&x.dataset.kind===state.kind));
- ({home,gallery,editor,documents,checkout,admin}[view==='templates'?'gallery':view]||home)();window.scrollTo({top:0,behavior:'instant'});
+ ({home,gallery,editor,documents,checkout}[view==='templates'?'gallery':view]||home)();window.scrollTo({top:0,behavior:'instant'});
 }
 document.addEventListener('input',e=>{
  if(e.target.matches('[data-field]')){state.draft[e.target.dataset.field]=e.target.value;preview();if($('#save-state'))$('#save-state').textContent='Unsaved changes'}
@@ -245,7 +235,7 @@ document.addEventListener('click',async e=>{
  if(b.dataset.tab){state.tab=b.dataset.tab;editor();return}
  if(b.dataset.open){const d=state.documents.find(x=>x.id===b.dataset.open);if(d){state.kind=d.kind;state.id=d.id;state.title=d.title;state.draft={...defaultDraft(d.kind),...JSON.parse(d.payload)};state.tab='details';go('editor')}return}
  if(b.dataset.delete){showDialog('Delete this document?','This permanently removes the saved document from your account.',[{label:'Cancel',class:'ghost',action:closeDialog},{label:'Delete',class:'danger',action:async()=>{closeDialog();try{await api('documents',{method:'DELETE',body:JSON.stringify({id:b.dataset.delete})});toast('Document deleted.');documents()}catch(err){toast(err.message)}}}]);return}
- if(b.dataset.review){const decision=b.dataset.decision;showDialog((decision==='approved'?'Approve':'Reject')+' payment?',decision==='approved'?'Confirm the exact UTR and ₹19 credit in your bank or UPI app. Approval grants lifetime export access.':'Confirm that this payment reference is invalid or cannot be verified.',[{label:'Cancel',class:'ghost',action:closeDialog},{label:'Confirm '+decision,action:async()=>{closeDialog();try{await api('admin/review',{method:'POST',body:JSON.stringify({id:b.dataset.review,decision,confirmed:true})});toast('Payment '+decision+'.');admin()}catch(err){toast(err.message)}}}]);return}
+
  switch(b.dataset.action){
   case 'save':await save();break;
   case 'download':await download(b.dataset.format);break;
@@ -257,7 +247,6 @@ document.addEventListener('click',async e=>{
   case 'new-upi':showDialog('Start another payment?','Check your bank or UPI app first. Continue only if no payment was debited.',[{label:'Cancel',class:'ghost',action:closeDialog},{label:'No debit, continue',action:()=>{closeDialog();prepareAttempt(true)}}]);break;
   case 'merchant-upi':await merchantPay();break;
   case 'copy-upi':try{await navigator.clipboard.writeText(UPI);toast('UPI ID copied.')}catch{toast('Copy the UPI ID displayed next to the QR.')}break;
-  case 'sync':try{await api('admin/sync',{method:'POST',body:'{}'});toast('Google Sheet synchronized.');admin()}catch(err){toast(err.message)}break;
  }
 });
 go('home');refreshSession().then(()=>{if(state.view==='home')home();if(state.view==='checkout')checkout();});

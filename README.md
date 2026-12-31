@@ -19,6 +19,12 @@ The supplied spreadsheet is publicly accessible. The public sheet must not conta
 ## Export notes
 PDF is text-based and uses standard Latin fonts. For non-Latin text, use DOCX. Preview and PDF/Word pagination and design may differ slightly. For direct transfer, actual payment verification is manual.
 
+## Administrator access
+
+Owner login: https://gsk-resume-builder.quirkymagnolia256.chatgpt.site/gsk/admin/login/
+
+The public website contains no administrator navigation. The dedicated admin portal requires authentication with the configured ADMIN_EMAIL. Anonymous dashboard requests redirect to the login, while other signed-in users are denied (HTTP 403). The dashboard provides revenue, pending payment approval and rejection, UPI attempts, registered customers, paginated saved-document metadata and download records. Customer document contents are not displayed in the administrator activity list. All administrator API endpoints enforce the role independently.
+
 ## Public website
 
 The live service is hosted at https://gsk-resume-builder.quirkymagnolia256.chatgpt.site. The source repository is for development; GitHub Pages is not a supported host for this transactional service.

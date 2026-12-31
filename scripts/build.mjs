@@ -4,12 +4,13 @@ await mkdir('dist/server',{recursive:true});
 await mkdir('dist/.openai',{recursive:true});
 const assets={};
 const footer=await readFile('web/footer.html','utf8');
-for(const file of ['index.html','style.css','app.js']) {
+for(const file of ['index.html','style.css','app.js','admin.css','admin.js']) {
   let fileContent=await readFile('web/'+file,'utf8');
   if(file==='index.html')fileContent=fileContent.replace('<!--FOOTER-->',footer);
   assets['/'+file]=fileContent;
 }
 assets['/']=assets['/index.html'];
+for(const page of ['login','denied','dashboard'])assets['__admin_'+page]=await readFile('web/admin-'+page+'.html','utf8');
 const policies=JSON.parse(await readFile('web/policies.json','utf8'));
 const escape=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 function legalPage(title,content){
@@ -20,7 +21,7 @@ for(const [path,p] of Object.entries(policies)){
   assets[path]=legalPage(p.title,content);
 }
 assets['/contact-us']=legalPage('Contact Us',await readFile('web/contact.html','utf8'));
-assets['/robots.txt']='User-agent: *\nAllow: /\nDisallow: /api/\n';
+assets['/robots.txt']='User-agent: *\nAllow: /\nDisallow: /api/\nDisallow: /gsk/admin/\n';
 const source=await readFile('worker/index.js','utf8');
 const integration=await readFile('integrations/Code.gs','utf8');
 await writeFile('dist/server/index.js','const ASSETS='+JSON.stringify(assets)+';\nconst SHEET_SCRIPT='+JSON.stringify(integration)+';\n'+source);
